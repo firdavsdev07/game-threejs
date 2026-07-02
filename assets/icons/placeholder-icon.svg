@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+  <!-- Placeholder icon: swap with IconScout SVGs later -->
+  <circle cx="24" cy="24" r="20" fill="none" stroke="#f0b750" stroke-width="2.5" opacity="0.9"/>
+  <path d="M24 13 L33 24 L24 35 L15 24 Z" fill="#f0b750" opacity="0.85"/>
+  <circle cx="24" cy="24" r="3.5" fill="#0b0a1a"/>
+</svg>

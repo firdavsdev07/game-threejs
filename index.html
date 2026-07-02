@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mine Game — Dig for Glory</title>
+  <meta name="description" content="Mine Game — a mines/explosion strategy game. Dig deep, dodge the blast, claim the gold." />
+
+  <!-- Fantasy display font + readable body font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Inter:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9B%8F%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="style.css" />
+
+  <!-- GSAP + ScrollTrigger (UMD builds, exposed as globals) -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+
+  <!--
+    Import map: lets us use bare specifiers ("three", "three/addons/...")
+    with plain ES modules, no bundler needed.
+  -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+
+  <!-- ============ LOADING SCREEN ============ -->
+  <div id="loader" class="loader">
+    <div class="loader__inner">
+      <div class="loader__title">MINE GAME</div>
+      <div class="loader__bar">
+        <div class="loader__bar-fill" id="loader-bar"></div>
+      </div>
+      <div class="loader__percent" id="loader-percent">0%</div>
+    </div>
+  </div>
+
+  <!-- ============ FIXED 3D CANVAS (background of the whole page) ============ -->
+  <canvas id="webgl" class="webgl"></canvas>
+
+  <!-- ============ NAV ============ -->
+  <header class="nav">
+    <a class="nav__logo" href="#hero">⛏ MINE&nbsp;GAME</a>
+    <nav class="nav__links">
+      <a href="#features">Features</a>
+      <a href="#how-to-play">How&nbsp;to&nbsp;Play</a>
+      <a href="#stats">Stats</a>
+      <a href="#testimonials">Legends</a>
+    </nav>
+    <a href="#final-cta" class="btn btn--small">Play Now</a>
+  </header>
+
+  <!-- ============ PAGE CONTENT (scrolls over the fixed canvas) ============ -->
+  <main>
+
+    <!-- 1. HERO -->
+    <section id="hero" class="section section--hero">
+      <div class="hero__content">
+        <p class="hero__kicker">A game of nerve &amp; gold</p>
+        <h1 class="hero__title">
+          <span class="hero__title-line">MINE&nbsp;GAME</span>
+          <span class="hero__title-sub">Dig for Glory</span>
+        </h1>
+        <p class="hero__tagline">
+          Every tile hides treasure — or a mine. How deep will you dare to dig?
+        </p>
+        <div class="hero__actions">
+          <a href="#final-cta" class="btn btn--primary" id="hero-cta">⚔ Play Now</a>
+          <a href="#how-to-play" class="btn btn--ghost">Learn the Rules</a>
+        </div>
+      </div>
+      <div class="hero__scroll-hint">
+        <span></span> Scroll to descend
+      </div>
+    </section>
+
+    <!-- 2. FEATURES -->
+    <section id="features" class="section section--features">
+      <div class="section__head">
+        <h2 class="section__title">Forged for Battle</h2>
+        <p class="section__subtitle">Everything a treasure hunter needs to survive the deep.</p>
+      </div>
+
+      <div class="features__grid">
+        <!-- Icon placeholders: swap src with your IconScout SVGs later -->
+        <article class="feature-card">
+          <img class="feature-card__icon" src="assets/icons/placeholder-icon.svg" alt="" />
+          <h3>High-Stakes Mining</h3>
+          <p>Each pick of the grid multiplies your gold — until you hit a mine and lose it all.</p>
+        </article>
+        <article class="feature-card">
+          <img class="feature-card__icon" src="assets/icons/placeholder-icon.svg" alt="" />
+          <h3>Cash Out Anytime</h3>
+          <p>Bank your loot at any moment. Greed is the only enemy you can't see coming.</p>
+        </article>
+        <article class="feature-card">
+          <img class="feature-card__icon" src="assets/icons/placeholder-icon.svg" alt="" />
+          <h3>Provably Fair</h3>
+          <p>Every round is cryptographically verifiable. The mines never move after you start.</p>
+        </article>
+        <article class="feature-card">
+          <img class="feature-card__icon" src="assets/icons/placeholder-icon.svg" alt="" />
+          <h3>Clan Wars</h3>
+          <p>Team up, pool your winnings, and raid rival clans in weekly tournaments.</p>
+        </article>
+        <article class="feature-card">
+          <img class="feature-card__icon" src="assets/icons/placeholder-icon.svg" alt="" />
+          <h3>Legendary Loot</h3>
+          <p>Unlock cosmetic pickaxes, blast effects, and titles as you climb the ranks.</p>
+        </article>
+        <article class="feature-card">
+          <img class="feature-card__icon" src="assets/icons/placeholder-icon.svg" alt="" />
+          <h3>Cross-Platform</h3>
+          <p>One account, every device. Start on your phone, finish on your desktop.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- 3. HOW TO PLAY -->
+    <section id="how-to-play" class="section section--how">
+      <div class="section__head">
+        <h2 class="section__title">How to Play</h2>
+        <p class="section__subtitle">Four steps between you and the motherlode.</p>
+      </div>
+
+      <ol class="steps">
+        <li class="step-tablet">
+          <span class="step-tablet__num">I</span>
+          <h3>Place Your Wager</h3>
+          <p>Choose your stake and how many mines lurk in the 5×5 grid. More mines, bigger multipliers.</p>
+        </li>
+        <li class="step-tablet">
+          <span class="step-tablet__num">II</span>
+          <h3>Pick a Tile</h3>
+          <p>Tap any tile to dig. Strike gold and your multiplier climbs. Strike a mine and… boom.</p>
+        </li>
+        <li class="step-tablet">
+          <span class="step-tablet__num">III</span>
+          <h3>Push Your Luck</h3>
+          <p>Keep digging to stack multipliers — every safe tile raises the payout and the danger.</p>
+        </li>
+        <li class="step-tablet">
+          <span class="step-tablet__num">IV</span>
+          <h3>Cash Out</h3>
+          <p>Smash the cash-out button before the blast. Your gold, your glory, your legend.</p>
+        </li>
+      </ol>
+    </section>
+
+    <!-- 4. STATS -->
+    <section id="stats" class="section section--stats">
+      <div class="stats__grid">
+        <div class="stat">
+          <span class="stat__value" data-count="10000" data-suffix="+">0</span>
+          <span class="stat__label">Players</span>
+        </div>
+        <div class="stat">
+          <span class="stat__value" data-count="1000000" data-suffix="+" data-format="compact">0</span>
+          <span class="stat__label">Games Played</span>
+        </div>
+        <div class="stat">
+          <span class="stat__value" data-count="250000" data-suffix="+" data-format="compact">0</span>
+          <span class="stat__label">Gold Cashed Out</span>
+        </div>
+        <div class="stat">
+          <span class="stat__value" data-count="98" data-suffix="%">0</span>
+          <span class="stat__label">5-Star Reviews</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. TESTIMONIALS -->
+    <section id="testimonials" class="section section--testimonials">
+      <div class="section__head">
+        <h2 class="section__title">Tales from the Mines</h2>
+        <p class="section__subtitle">What the legends say.</p>
+      </div>
+
+      <div class="carousel" id="carousel">
+        <div class="carousel__track" id="carousel-track">
+          <blockquote class="testimonial">
+            <p>“Cashed out at 24× with one tile left un-mined. My hands are still shaking. 10/10.”</p>
+            <footer>— <strong>GoldrushGareth</strong>, Clan Ironjaw</footer>
+          </blockquote>
+          <blockquote class="testimonial">
+            <p>“The clan wars are brutal. We lost everything in week one and I've never had more fun.”</p>
+            <footer>— <strong>Lady_Detonata</strong>, Clan Emberfall</footer>
+          </blockquote>
+          <blockquote class="testimonial">
+            <p>“Provably fair actually means something here. I verified three of my own rounds.”</p>
+            <footer>— <strong>SkepticalSam</strong>, Solo Miner</footer>
+          </blockquote>
+          <blockquote class="testimonial">
+            <p>“I came for the explosions. I stayed for the explosions. There are a LOT of explosions.”</p>
+            <footer>— <strong>BoomBaron</strong>, Clan Powderkeg</footer>
+          </blockquote>
+        </div>
+        <div class="carousel__controls">
+          <button class="carousel__btn" id="carousel-prev" aria-label="Previous testimonial">‹</button>
+          <div class="carousel__dots" id="carousel-dots"></div>
+          <button class="carousel__btn" id="carousel-next" aria-label="Next testimonial">›</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. FINAL CTA -->
+    <section id="final-cta" class="section section--final">
+      <div class="final__content">
+        <h2 class="final__title">The Deep Is Calling</h2>
+        <p class="final__subtitle">Your first dig is free. Your legend starts now.</p>
+        <a href="#" class="btn btn--primary btn--huge">⛏ Start Digging</a>
+      </div>
+    </section>
+
+    <!-- 7. FOOTER -->
+    <footer class="footer">
+      <div class="footer__inner">
+        <div class="footer__brand">
+          <span class="footer__logo">⛏ MINE GAME</span>
+          <p>Dig deep. Dodge the blast. Claim the gold.</p>
+        </div>
+        <nav class="footer__links">
+          <a href="#features">Features</a>
+          <a href="#how-to-play">How to Play</a>
+          <a href="#stats">Stats</a>
+          <a href="#testimonials">Legends</a>
+        </nav>
+        <div class="footer__social">
+          <!-- Swap with real icons later -->
+          <a href="#" aria-label="Discord"><img src="assets/icons/placeholder-icon.svg" alt="" /></a>
+          <a href="#" aria-label="X / Twitter"><img src="assets/icons/placeholder-icon.svg" alt="" /></a>
+          <a href="#" aria-label="YouTube"><img src="assets/icons/placeholder-icon.svg" alt="" /></a>
+          <a href="#" aria-label="Twitch"><img src="assets/icons/placeholder-icon.svg" alt="" /></a>
+        </div>
+      </div>
+      <p class="footer__copy">© 2026 Mine Game Studios. All rights reserved. Play responsibly.</p>
+    </footer>
+
+  </main>
+
+  <script type="module" src="main.js"></script>
+</body>
+</html>
